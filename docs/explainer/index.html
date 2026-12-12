@@ -108,24 +108,25 @@ a:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="https://abhisheksreesaila.github.io/omxpert-dispatch/"><span>omxpert</span> <span class="rtag">Mojo explainer</span></a>
-  <nav aria-label="Pages"><a class="hide-s" href="index.html#f1">Frames</a><a href="token.html">Diagrams</a><a href="https://abhisheksreesaila.github.io/omxpert-dispatch/">Cover</a><a class="pillcta" href="https://github.com/abhisheksreesaila/omxpert-mojo">GitHub</a></nav>
+  <a class="brand" href="https://abhisheksreesaila.github.io/omxpert/"><span>omxpert</span> <span class="rtag">Mojo explainer</span></a>
+  <nav aria-label="Pages"><a class="hide-s" href="index.html#f1">Frames</a><a href="token.html">Diagrams</a><a href="https://abhisheksreesaila.github.io/omxpert/">Cover</a><a class="pillcta" href="https://github.com/abhisheksreesaila/omxpert-mojo">GitHub</a></nav>
 </header>
 
 <div class="wrap">
   <header class="hero">
     <div class="eyebrow">omxpert · Qwen3.8-Flash-Next · 2× RTX 3090 · notes from 16–17 Nov 2026</div>
+    <p style="font-size:16px;line-height:1.55">Historical walkthrough · These two runs use a pinned-expert baseline from the previous night. <a style="color:inherit;text-decoration:underline" href="https://abhisheksreesaila.github.io/omxpert/#runs">Compare the later five-run test against stock llama.cpp ↗</a></p>
     <h1>Can a 125B model run well on a desktop if it learns <em>your</em> experts?</h1>
     <p class="lede">An open experiment, frame by frame: what a token goes through inside a mixture-of-experts transformer, why llama.cpp spent most of its time on one part of it, and ~2,700 lines of Mojo we're trying in its place. What we've seen so far, on one machine and one person's chats:</p>
     <div class="stat" aria-label="Findings">
-      <div><b>49–54</b><span>tok/s decode, short chat<br>(llama.cpp 32)</span></div>
+      <div><b>49–54</b><span>tok/s decode, short chat<br>(pinned llama.cpp 31.9)</span></div>
       <div><b>38</b><span>tok/s after a 25K prompt<br>(llama.cpp 27)</span></div>
       <div><b>221–258</b><span>tok/s reading short prompts<br>(llama.cpp 224)</span></div>
       <div><b>26.5K</b><span>token needle found<br>40K context</span></div>
       <div><b>0 bits</b><span>differ, CPU vs GPU<br>and with or without graphs</span></div>
     </div>
     <ul class="finds">
-      <li><b>A personal profile decides what lives on the GPU.</b> Half the experts serve 93% of my picks; a generic coding profile covered 44%.</li>
+      <li><b>A personal profile decides what lives on the GPU.</b> My top 30% covered 79% of picks. A different person’s coding profile covered 44%. Topic and user both changed.</li>
       <li><b>The cost was coordination, not math.</b> llama.cpp spent 70% of each token on experts while the GPUs idled; a Mojo expert layer with a GPU↔CPU mailbox cut that from 24.7 to about 9 ms.</li>
       <li><b>Promising: never stop the GPU.</b> Running Mojo's kernels inside llama.cpp's own GPU queue, with CUDA graphs on, took decode from 42 to 48 tok/s; the VRAM it freed held 1,700 more hot experts (54 tok/s).</li>
       <li><b>Speculation hasn't paid here yet.</b> Each extra token routes to new cold experts, so checking 3 drafted tokens costs 2.4× the work. It should start paying once ~96% of picks are hot.</li>
@@ -266,7 +267,7 @@ a:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
       <section class="frame" id="f11">
         <div><div class="num">FRAME 11 · THE RESULT</div>
           <h2>42 tokens per second, and full context</h2>
-          <p>Same model, same chat prompts, same machine, measured back to back. llama.cpp's pinned stack: 25.9–31.9 tok/s across runs. With the Mojo expert layer: <b>41.9–44.6</b>, using <i>less</i> VRAM for hot experts.</p>
+          <p>Same model, chat prompts and machine. The pinned reference includes runs from the previous night. llama.cpp's pinned stack: 25.9–31.9 tok/s across runs. With the Mojo expert layer: <b>41.9–44.6</b>, using <i>less</i> VRAM for hot experts.</p>
           <p>At full context it holds up: a 26,500-token document is read at <b>194–214 tok/s</b> (llama.cpp 163–164) and the hidden code in its middle is found.</p>
           <p>Greedy text was byte-identical with half the hot experts moved to the CPU. <span class="tag ok">placement-invariant</span></p>
         </div>
